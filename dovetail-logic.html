@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dovetail Logic — Site Maths</title>
+<style>
+  :root{
+    --bg: #1E2E22;
+    --card: #D6A968;
+    --paper: #FFFFFF;
+    --ink: #000000;
+    --steel: #4C4330;
+    --steel-line: #C79968;
+    --yellow: #D6A968;
+    --yellow-deep: #B4854A;
+    --orange: #2F4038;
+    --led-bg: #14201A;
+    --led-text: #D6A968;
+    --led-dim: #6b6552;
+    --danger: #6E2E22;
+    --radius: 14px;
+    font-size: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  .app {
+    max-width: 640px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 18px 16px 48px;
+  }
+
+  /* ---- header ---- */
+  header.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 2px 18px;
+    border-bottom: 3px solid var(--paper);
+    margin-bottom: 20px;
+  }
+  .brand {
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .brand .mark {
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    color: var(--paper);
+  }
+  .brand .mark span { color: var(--yellow); }
+  .brand .tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+    font-weight: 700;
+  }
+  .backbtn {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 2px solid var(--paper);
+    border-radius: 999px;
+    padding: 7px 14px 7px 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--paper);
+    cursor: pointer;
+  }
+  .backbtn:active { background: var(--paper); color: var(--bg); }
+
+  /* ---- toolbox grid ---- */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .section-label {
+    grid-column: 1 / -1;
+    color: rgba(255,255,255,0.55);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 800;
+    margin: 16px 0 -2px;
+  }
+  .section-label:first-child { margin-top: 0; }
+  .tile {
+    position: relative;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 18px 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .tile:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  .tile .hole {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--ink);
+  }
+  .tile .icon {
+    width: 40px; height: 40px;
+    margin-bottom: 10px;
+  }
+  .tile .icon svg { width: 100%; height: 100%; display:block; }
+  .tile h3 {
+    margin: 0 0 4px;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    font-weight: 900;
+  }
+  .tile p {
+    margin: 0;
+    font-size: 0.76rem;
+    color: var(--steel);
+    line-height: 1.3;
+  }
+
+  /* ---- tool views ---- */
+  .tool { display: none; }
+  .tool.active { display: block; }
+  .toolbox-view.hidden { display: none; }
+
+  .tool h2 {
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin: 0 0 4px;
+    font-weight: 900;
+    color: var(--paper);
+  }
+  .tool .sub {
+    color: rgba(255,255,255,0.68);
+    font-size: 0.82rem;
+    margin: 0 0 18px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 800;
+    color: var(--steel);
+    margin-bottom: 5px;
+  }
+  .field .row { display:flex; gap:8px; }
+  input[type=number], input[type=text], select {
+    width: 100%;
+    font-size: 1.05rem;
+    font-family: "SF Mono", "Courier New", monospace;
+    padding: 11px 12px;
+    border: 2px solid var(--steel-line);
+    border-radius: 10px;
+    background: #FBFAF7;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--orange);
+  }
+  .unit-suffix {
+    font-size: 0.68rem;
+    color: var(--steel);
+    text-transform: uppercase;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+
+  .btnrow { display:flex; gap:8px; flex-wrap: wrap; margin-top: 4px; }
+  .chip {
+    border: 2px solid var(--ink);
+    background: var(--card);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+  }
+  .chip:active { background: var(--paper); color: var(--ink); }
+  .chip.on { background: var(--yellow-deep); border-color: var(--yellow-deep); color: #fff; }
+
+  .clearbtn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    padding: 6px 0;
+  }
+
+  /* ---- LED readout ---- */
+  .readout {
+    background: var(--led-bg);
+    border-radius: var(--radius);
+    padding: 16px 16px 14px;
+    margin-top: 4px;
+  }
+  .readout .line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 7px 0;
+    border-bottom: 1px solid #2c322c;
+  }
+  .readout .line:last-child { border-bottom: none; }
+  .readout .label {
+    color: #8a8f83;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+  }
+  .readout .value {
+    font-family: "SF Mono", "Courier New", monospace;
+    color: var(--led-text);
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(214,169,104,0.35);
+    letter-spacing: 0.02em;
+  }
+  .readout .value.small { font-size: 1rem; }
+  .readout .value.dim { color: var(--led-dim); }
+  .readout .value.warn { color: #E86A4A; text-shadow: 0 0 10px rgba(232,106,74,0.4); }
+  .readout .value.good { color: #8FCB8A; text-shadow: 0 0 10px rgba(143,203,138,0.4); }
+
+  .actionrow {
+    display:flex; gap:8px; margin-top: 10px;
+  }
+  .actionbtn {
+    flex: 1;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    text-align: center;
+  }
+  .actionbtn:active { background: var(--ink); color: var(--paper); }
+  .actionbtn.toast { background: var(--yellow-deep); color: #fff; border-color: var(--yellow-deep); }
+
+  /* tally list */
+  .tally-list {
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+  }
+  .tally-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 4px;
+    border-bottom: 1px solid var(--steel-line);
+    font-family: "SF Mono", "Courier New", monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .tally-item .del {
+    color: var(--danger);
+    font-weight: 900;
+    cursor: pointer;
+    padding: 2px 8px;
+    font-family: -apple-system, sans-serif;
+  }
+  .tally-item .meta {
+    font-size: 0.65rem;
+    color: var(--steel);
+    font-weight: 700;
+    font-family: -apple-system, sans-serif;
+    display: block;
+  }
+  .tally-empty {
+    color: var(--steel);
+    font-size: 0.8rem;
+    padding: 10px 4px;
+    font-style: italic;
+  }
+
+  .diagram {
+    display: flex;
+    justify-content: center;
+    margin: 4px 0 14px;
+  }
+  .diagram svg { max-width: 220px; width: 100%; height: auto; }
+
+  .note {
+    font-size: 0.74rem;
+    color: var(--steel);
+    line-height: 1.4;
+  }
+
+  .footer-mark {
+    text-align: center;
+    color: rgba(255,255,255,0.55);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 28px;
+    opacity: 0.7;
+  }
+
+  /* ---- spirit level ---- */
+  .level-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0 4px;
+  }
+  .level-ring {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: var(--led-bg);
+    border: 4px solid var(--ink);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .level-ring::before, .level-ring::after {
+    content: '';
+    position: absolute;
+    background: #2c322c;
+  }
+  .level-ring::before { width: 100%; height: 1px; top: 50%; }
+  .level-ring::after { height: 100%; width: 1px; left: 50%; }
+  .level-target {
+    position: absolute;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px dashed #45503f;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+  }
+  .level-bubble {
+    position: absolute;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--yellow);
+    box-shadow: 0 0 12px rgba(214,169,104,0.7);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    transition: background .15s ease;
+  }
+  .level-bubble.good { background: #8FCB8A; box-shadow: 0 0 14px rgba(143,203,138,0.8); }
+
+  @media (max-width: 380px) {
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile { padding: 14px 10px; }
+    .level-ring { width: 170px; height: 170px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div>
+        <div class="mark">Dovetail <span>Logic</span></div>
+        <div class="tag">Site maths toolkit</div>
+      </div>
+    </div>
+    <button class="backbtn" id="backBtn" onclick="goHome()">
+      ← Toolbox
+    </button>
+  </header>
+
+  <!-- ============ HOME / TOOLBOX ============ -->
+  <div class="toolbox-view" id="toolboxView">
+    <div class="grid">
+
+      <div class="section-label">Deck &amp; frame basics</div>
+
+      <button class="tile" onclick="openTool('tally')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round">
+            <rect x="6" y="14" width="28" height="12" rx="2"/>
+            <path d="M11 14v4M16 14v6M21 14v4M26 14v6M31 14v4"/>
+          </svg>
+        </div>
+        <h3>Running Tally</h3>
+        <p>Add &amp; subtract a tape, keep a running total</p>
+      </button>
+
+      <button class="tile" onclick="openTool('pyth')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 32h24M8 32V10M8 32L32 32"/>
+            <path d="M8 10L32 32" stroke-dasharray="3 3"/>
+          </svg>
+        </div>
+        <h3>Pythagoras</h3>
+        <p>Square up frames, decks &amp; diagonals</p>
+      </button>
+
+      <button class="tile" onclick="openTool('roof')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 30h28"/>
+            <path d="M20 8L6 30M20 8L34 30"/>
+          </svg>
+        </div>
+        <h3>Roof Pitch</h3>
+        <p>Rise, run, pitch, rafter length &amp; cuts</p>
+      </button>
+
+      <button class="tile" onclick="openTool('balustrade')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round">
+            <path d="M6 32h28"/>
+            <path d="M10 32V12M17 32V12M24 32V12M31 32V12"/>
+          </svg>
+        </div>
+        <h3>Balustrade Spacing</h3>
+        <p>Even out gaps under the max spacing</p>
+      </button>
+
+      <button class="tile" onclick="openTool('angles')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round">
+            <path d="M8 32h24"/>
+            <path d="M8 32L28 12"/>
+            <path d="M16 32a10 10 0 0 1 4-8" />
+          </svg>
+        </div>
+        <h3>Angles &amp; Mitres</h3>
+        <p>Split corners, mitres, adjacent angles</p>
+      </button>
+
+      <button class="tile" onclick="openTool('convert')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round">
+            <path d="M6 15h28M6 15l6-6M34 15l-6-6"/>
+            <path d="M34 27H6M34 27l-6 6M6 27l6 6"/>
+          </svg>
+        </div>
+        <h3>Unit Converter</h3>
+        <p>mm ↔ feet, inches &amp; fractions</p>
+      </button>
+
+      <div class="section-label">Stairs &amp; framing</div>
+
+      <button class="tile" onclick="openTool('stairs')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 32h6v-7h6v-7h6v-7h6v-4"/>
+          </svg>
+        </div>
+        <h3>Stair Stringer</h3>
+        <p>Rise ÷ steps, comfy riser &amp; going check</p>
+      </button>
+
+      <button class="tile" onclick="openTool('wall')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round">
+            <path d="M6 10h28M6 30h28"/>
+            <path d="M10 10v20M17 10v20M24 10v20M31 10v20"/>
+            <path d="M6 20h28" stroke-dasharray="2 3"/>
+          </svg>
+        </div>
+        <h3>Wall Framing</h3>
+        <p>Studs, noggins &amp; plate lengths</p>
+      </button>
+
+      <button class="tile" onclick="openTool('span')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round">
+            <path d="M6 24h28"/>
+            <path d="M6 18v12M34 18v12"/>
+            <path d="M12 30l-4-3 4-3M28 30l4-3-4-3"/>
+          </svg>
+        </div>
+        <h3>Span Check</h3>
+        <p>Rough joist/rafter span reference</p>
+      </button>
+
+      <div class="section-label">Materials &amp; cost</div>
+
+      <button class="tile" onclick="openTool('decking')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round">
+            <rect x="6" y="10" width="28" height="5"/>
+            <rect x="6" y="18" width="28" height="5"/>
+            <rect x="6" y="26" width="28" height="5"/>
+          </svg>
+        </div>
+        <h3>Decking Boards</h3>
+        <p>Boards &amp; linear metres, with waste %</p>
+      </button>
+
+      <button class="tile" onclick="openTool('concrete')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 12h20l-2 20a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2Z"/>
+            <path d="M10 12c0-2 4.5-3 10-3s10 1 10 3-4.5 3-10 3-10-1-10-3Z"/>
+          </svg>
+        </div>
+        <h3>Concrete Volume</h3>
+        <p>Hole/footing volume &amp; bags needed</p>
+      </button>
+
+      <button class="tile" onclick="openTool('timbercost')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round">
+            <rect x="6" y="17" width="28" height="6" rx="1"/>
+            <path d="M20 10v4M20 26v4M18 12h4M18 28h4"/>
+          </svg>
+        </div>
+        <h3>Timber Cost</h3>
+        <p>Lengths × rate, running material total</p>
+      </button>
+
+      <div class="section-label">Quoting</div>
+
+      <button class="tile" onclick="openTool('quote')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 6h18v28l-4-3-4 3-4-3-4 3-4-3-4 3V9a3 3 0 0 1 2-3Z"/>
+            <path d="M15 14h10M15 19h10M15 24h6"/>
+          </svg>
+        </div>
+        <h3>Quick Quote</h3>
+        <p>Materials + labour, margin &amp; GST</p>
+      </button>
+
+      <div class="section-label">Utilities</div>
+
+      <button class="tile" onclick="openTool('history')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="20" cy="21" r="13"/>
+            <path d="M20 13v8l6 4"/>
+          </svg>
+        </div>
+        <h3>Calc History</h3>
+        <p>Last 20 saved results across every tool</p>
+      </button>
+
+      <button class="tile" onclick="openTool('level')">
+        <div class="hole"></div>
+        <div class="icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#000000" stroke-width="2.4" stroke-linecap="round">
+            <rect x="5" y="16" width="30" height="10" rx="3"/>
+            <circle cx="20" cy="21" r="4"/>
+          </svg>
+        </div>
+        <h3>Spirit Level</h3>
+        <p>Phone-tilt level, front-back &amp; side-side</p>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ============ TALLY ============ -->
+  <div class="tool" id="tool-tally">
+    <h2>Running Tally</h2>
+    <p class="sub">Build a running total like adding up a tape — for cut lists and checking totals against a plan.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Measurement (mm)</label>
+        <div class="row">
+          <input type="number" id="tallyInput" inputmode="decimal" placeholder="e.g. 1800" onkeydown="if(event.key==='Enter'){tallyAdd(1)}">
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="chip" onclick="tallyAdd(1)" style="background:var(--yellow-deep);border-color:var(--yellow-deep);color:#fff;">+ Add</button>
+        <button class="chip" onclick="tallyAdd(-1)">− Subtract</button>
+        <button class="clearbtn" onclick="tallyClear()" style="margin-left:auto;">Clear all</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tally-list" id="tallyList"></div>
+      <div class="readout">
+        <div class="line">
+          <span class="label">Running total</span>
+          <span class="value" id="tallyTotal">0 mm</span>
+        </div>
+        <div class="line">
+          <span class="label">In metres</span>
+          <span class="value small dim" id="tallyTotalM">0.000 m</span>
+        </div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(tallySummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Running Tally', tallySummary())">📌 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PYTHAGORAS ============ -->
+  <div class="tool" id="tool-pyth">
+    <h2>Pythagoras</h2>
+    <p class="sub">Enter any two sides to find the third. Use it to square up a frame or check a diagonal.</p>
+
+    <div class="card">
+      <div class="btnrow" style="margin-bottom:12px;">
+        <button class="chip on" id="pythMode-solve" onclick="pythSetMode('solve')">Solve a side</button>
+        <button class="chip" id="pythMode-diag" onclick="pythSetMode('diag')">Check diagonal</button>
+      </div>
+
+      <div id="pythSolvePanel">
+        <div class="field">
+          <label>Side A (mm)</label>
+          <input type="number" id="pythA" inputmode="decimal" placeholder="e.g. 900" oninput="pythCalc()">
+        </div>
+        <div class="field">
+          <label>Side B (mm)</label>
+          <input type="number" id="pythB" inputmode="decimal" placeholder="e.g. 1200" oninput="pythCalc()">
+        </div>
+        <div class="field">
+          <label>Hypotenuse / Diagonal C (mm)</label>
+          <input type="number" id="pythC" inputmode="decimal" placeholder="leave blank to solve" oninput="pythCalc()">
+        </div>
+        <div class="note">Fill in any two fields — the third clears and calculates automatically. Leave the one you want solved blank, or just edit any field and it'll recompute using the other two.</div>
+        <div class="btnrow" style="margin-top:12px;">
+          <button class="chip" onclick="pyth345(1)">3-4-5 (×1)</button>
+          <button class="chip" onclick="pyth345(2)">3-4-5 (×2, 6-8-10)</button>
+          <button class="chip" onclick="pyth345(4)">3-4-5 (×4, 12-16-20)</button>
+        </div>
+      </div>
+
+      <div id="pythDiagPanel" style="display:none;">
+        <div class="field">
+          <label>Rectangle width (mm)</label>
+          <input type="number" id="diagW" inputmode="decimal" placeholder="e.g. 3500" oninput="pythDiagCalc()">
+        </div>
+        <div class="field">
+          <label>Rectangle length (mm)</label>
+          <input type="number" id="diagL" inputmode="decimal" placeholder="e.g. 4000" oninput="pythDiagCalc()">
+        </div>
+        <div class="field">
+          <label>Measured diagonal (mm) — optional</label>
+          <input type="number" id="diagMeasured" inputmode="decimal" placeholder="what your tape reads" oninput="pythDiagCalc()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="pythSolveReadout">
+      <div class="readout">
+        <div class="line"><span class="label">Side A</span><span class="value" id="pythOutA">—</span></div>
+        <div class="line"><span class="label">Side B</span><span class="value" id="pythOutB">—</span></div>
+        <div class="line"><span class="label">Hypotenuse</span><span class="value" id="pythOutC">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(pythSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Pythagoras', pythSummary())">📌 Save</button>
+      </div>
+    </div>
+
+    <div class="card" id="pythDiagReadout" style="display:none;">
+      <div class="readout">
+        <div class="line"><span class="label">Expected diagonal</span><span class="value" id="diagExpected">—</span></div>
+        <div class="line"><span class="label">Difference from measured</span><span class="value" id="diagDiff">—</span></div>
+        <div class="line"><span class="label">Square?</span><span class="value" id="diagVerdict">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(diagSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Diagonal Check', diagSummary())">📌 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ROOF PITCH ============ -->
+  <div class="tool" id="tool-roof">
+    <h2>Roof Pitch</h2>
+    <p class="sub">Fill any two of rise, run or pitch — get rafter length and cutting angles.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Rise (mm)</label>
+        <input type="number" id="roofRise" inputmode="decimal" placeholder="e.g. 1200" oninput="roofCalc('rise')">
+      </div>
+      <div class="field">
+        <label>Run (mm)</label>
+        <input type="number" id="roofRun" inputmode="decimal" placeholder="e.g. 3000" oninput="roofCalc('run')">
+      </div>
+      <div class="field">
+        <label>Pitch (degrees)</label>
+        <input type="number" id="roofPitch" inputmode="decimal" placeholder="e.g. 21.8" oninput="roofCalc('pitch')">
+      </div>
+      <div class="note">Fill any two — the third fills itself in. Editing a field always recalculates from the other two most-recently-set values.</div>
+    </div>
+
+    <div class="card">
+      <div class="readout">
+        <div class="line"><span class="label">Pitch</span><span class="value" id="roofOutPitch">—</span></div>
+        <div class="line"><span class="label">Pitch ratio</span><span class="value small dim" id="roofOutRatio">—</span></div>
+        <div class="line"><span class="label">Rafter length</span><span class="value" id="roofOutRafter">—</span></div>
+        <div class="line"><span class="label">Plumb cut (off vertical)</span><span class="value small" id="roofOutPlumb">—</span></div>
+        <div class="line"><span class="label">Seat cut (off horizontal)</span><span class="value small" id="roofOutSeat">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(roofSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Roof Pitch', roofSummary())">📌 Save</button>
+      </div>
+    </div>
+    <div class="card"><div class="note">Rafter length is the common-rafter run only — add your own overhang separately. Set your speed square to the "plumb cut" figure for the ridge/birdsmouth plumb cuts.</div></div>
+  </div>
+
+  <!-- ============ BALUSTRADE ============ -->
+  <div class="tool" id="tool-balustrade">
+    <h2>Balustrade Spacing</h2>
+    <p class="sub">Even spacing across an opening, keeping every gap under the max allowed.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Total opening width (mm)</label>
+        <input type="number" id="balWidth" inputmode="decimal" placeholder="e.g. 2400" oninput="balCalc()">
+      </div>
+      <div class="field">
+        <label>Max gap allowed (mm)</label>
+        <input type="number" id="balMaxGap" inputmode="decimal" placeholder="e.g. 100" value="100" oninput="balCalc()">
+      </div>
+      <div class="field">
+        <label>Baluster width (mm) — 0 for cable/glass</label>
+        <input type="number" id="balWidthEach" inputmode="decimal" placeholder="e.g. 40" value="0" oninput="balCalc()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="readout">
+        <div class="line"><span class="label">Balusters needed</span><span class="value" id="balCount">—</span></div>
+        <div class="line"><span class="label">Number of gaps</span><span class="value small dim" id="balGaps">—</span></div>
+        <div class="line"><span class="label">Actual gap size</span><span class="value" id="balGapSize">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(balSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Balustrade Spacing', balSummary())">📌 Save</button>
+      </div>
+    </div>
+    <div class="card"><div class="note">Balusters are spread evenly with a gap at each end, same as the gaps in between. Check your local code's max gap (often 100mm / 125mm) before building.</div></div>
+  </div>
+
+  <!-- ============ ANGLES ============ -->
+  <div class="tool" id="tool-angles">
+    <h2>Angles &amp; Mitres</h2>
+    <p class="sub">Split a corner for a mitre, or find the related angles.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Corner angle (degrees)</label>
+        <input type="number" id="angleIn" inputmode="decimal" placeholder="e.g. 90 for a square corner" value="90" oninput="angleCalc()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="readout">
+        <div class="line"><span class="label">Mitre cut (half angle)</span><span class="value" id="angleMitre">—</span></div>
+        <div class="line"><span class="label">Complementary (90 − a)</span><span class="value small" id="angleComp">—</span></div>
+        <div class="line"><span class="label">Supplementary (180 − a)</span><span class="value small" id="angleSupp">—</span></div>
+        <div class="line"><span class="label">Reflex (360 − a)</span><span class="value small dim" id="angleReflex">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(angleSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Angles &amp; Mitres', angleSummary())">📌 Save</button>
+      </div>
+    </div>
+    <div class="card"><div class="note">For a standard 90° internal or external corner, set each piece's mitre saw to 45°. For odd corners (bay windows, angled decking), enter the actual corner angle to get the correct mitre for each piece.</div></div>
+  </div>
+
+  <!-- ============ CONVERTER ============ -->
+  <div class="tool" id="tool-convert">
+    <h2>Unit Converter</h2>
+    <p class="sub">Switch between metric and imperial tape readings.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Millimetres</label>
+        <input type="number" id="convMM" inputmode="decimal" placeholder="e.g. 1830" oninput="convFromMM()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field row" style="gap:8px;">
+        <div style="flex:1;">
+          <label>Feet</label>
+          <input type="number" id="convFt" inputmode="numeric" placeholder="0" oninput="convFromImperial()">
+        </div>
+        <div style="flex:1;">
+          <label>Inches</label>
+          <input type="number" id="convIn" inputmode="decimal" placeholder="0" oninput="convFromImperial()">
+        </div>
+      </div>
+      <div class="field">
+        <label>Nearest fraction</label>
+        <select id="convFraction" onchange="convFromImperial()">
+          <option value="16">1/16"</option>
+          <option value="8">1/8"</option>
+          <option value="4">1/4"</option>
+          <option value="2">1/2"</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="readout">
+        <div class="line"><span class="label">Feet &amp; inches</span><span class="value" id="convOutImperial">—</span></div>
+        <div class="line"><span class="label">Decimal inches</span><span class="value small dim" id="convOutDecIn">—</span></div>
+        <div class="line"><span class="label">Millimetres</span><span class="value" id="convOutMM">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(convSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Unit Converter', convSummary())">📌 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STAIR STRINGER ============ -->
+  <div class="tool" id="tool-stairs">
+    <h2>Stair Stringer</h2>
+    <p class="sub">Split a total rise into even steps and check the going is comfortable.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Total rise, floor to floor (mm)</label>
+        <input type="number" id="stairRise" inputmode="decimal" placeholder="e.g. 2700" oninput="stairCalc()">
+      </div>
+      <div class="field">
+        <label>Max riser height allowed (mm)</label>
+        <input type="number" id="stairMaxRiser" inputmode="decimal" placeholder="e.g. 190" value="190" oninput="stairCalc()">
+      </div>
+      <div class="field">
+        <label>Desired going / tread depth (mm)</label>
+        <input type="number" id="stairGoing" inputmode="decimal" placeholder="e.g. 280" value="280" oninput="stairCalc()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="readout">
+        <div class="line"><span class="label">Number of risers</span><span class="value" id="stairRisers">—</span></div>
+        <div class="line"><span class="label">Actual riser height</span><span class="value" id="stairRiserHeight">—</span></div>
+        <div class="line"><span class="label">Number of treads</span><span class="value small dim" id="stairTreads">—</span></div>
+        <div class="line"><span class="label">Total going (run)</span><span class="value" id="stairTotalRun">—</span></div>
+        <div class="line"><span class="label">Comfort check (2R+G)</span><span class="value small" id="stairComfort">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(stairSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Stair Stringer', stairSummary())">📌 Save</button>
+      </div>
+    </div>
+    <div class="card"><div class="note">Rule of thumb: 2× riser + going should land roughly 550–700mm for a comfortable step. Always check your local code (riser/going limits vary) before cutting stringers.</div></div>
+  </div>
+
+  <!-- ============ WALL FRAMING ============ -->
+  <div class="tool" id="tool-wall">
+    <h2>Wall Framing</h2>
+    <p class="sub">Stud count, noggin rows and plate lengths for a stud wall.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Wall length (mm)</label>
+        <input type="number" id="wallLength" inputmode="decimal" placeholder="e.g. 4200" oninput="wallCalc()">
+      </div>
+      <div class="field">
+        <label>Wall height (mm)</label>
+        <input type="number" id="wallHeight" inputmode="decimal" placeholder="e.g. 2400" oninput="wallCalc()">
+      </div>
+      <div class="field">
+        <label>Stud spacing (centres)</label>
+        <div class="btnrow">
+          <button class="chip on" id="wallSpacing-450" onclick="wallSetSpacing(450)">450mm</button>
+          <button class="chip" id="wallSpacing-600" onclick="wallSetSpacing(600)">600mm</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Top plate</label>
+        <div class="btnrow">
+          <button class="chip on" id="wallPlate-single" onclick="wallSetPlate(1)">Single top plate</button>
+          <button class="chip" id="wallPlate-double" onclick="wallSetPlate(2)">Double top plate</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="readout">
+        <div class="line"><span class="label">Studs required</span><span class="value" id="wallStuds">—</span></div>
+        <div class="line"><span class="label">Noggin rows</span><span class="value small dim" id="wallNogginRows">—</span></div>
+        <div class="line"><span class="label">Noggins required</span><span class="value" id="wallNoggins">—</span></div>
+        <div class="line"><span class="label">Plate length (bottom + top)</span><span class="value" id="wallPlateLength">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(wallSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Wall Framing', wallSummary())">📌 Save</button>
+      </div>
+    </div>
+    <div class="card"><div class="note">Noggin rows assume roughly one row per 1350mm of height — adjust to suit your frame spec. Stud count includes a stud at each end plus one at every spacing interval.</div></div>
+  </div>
+
+  <!-- ============ SPAN CHECK ============ -->
+  <div class="tool" id="tool-span">
+    <h2>Span Check</h2>
+    <p class="sub">Rough indicative spans only — always confirm against AS1684 span tables or an engineer.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Member size</label>
+        <select id="spanSize" onchange="spanCalc()">
+          <option value="90">90 x 45</option>
+          <option value="140" selected>140 x 45</option>
+          <option value="190">190 x 45</option>
+          <option value="240">240 x 45</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Centres</label>
+        <div class="btnrow">
+          <button class="chip on" id="spanC-300" onclick="spanSetCentres(300)">300mm</button>
+          <button class="chip" id="spanC-450" onclick="spanSetCentres(450)">450mm</button>
+          <button class="chip" id="spanC-600" onclick="spanSetCentres(600)">600mm</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="readout">
+        <div class="line"><span class="label">Indicative max span</span><span class="value" id="spanOut">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(spanSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Span Check', spanSummary())">📌 Save</button>
+      </div>
+    </div>
+    <div class="card"><div class="note">These are rough, widely-used ballpark figures for F7 outdoor structural pine domestic floor joists — not a substitute for a proper span table or engineering sign-off. Load type, species/grade, and application (deck vs floor vs rafter) all shift the real number.</div></div>
+  </div>
+
+  <!-- ============ DECKING BOARDS ============ -->
+  <div class="tool" id="tool-decking">
+    <h2>Decking Boards</h2>
+    <p class="sub">How many boards and how many linear metres to order.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Deck width, across the boards (mm)</label>
+        <input type="number" id="deckWidth" inputmode="decimal" placeholder="e.g. 3500" oninput="deckCalc()">
+      </div>
+      <div class="field">
+        <label>Deck length, along the boards (mm)</label>
+        <input type="number" id="deckLength" inputmode="decimal" placeholder="e.g. 4000" oninput="deckCalc()">
+      </div>
+      <div class="field">
+        <label>Board width (mm)</label>
+        <input type="number" id="deckBoardWidth" inputmode="decimal" placeholder="e.g. 90" value="90" oninput="deckCalc()">
+      </div>
+      <div class="field">
+        <label>Gap between boards (mm)</label>
+        <input type="number" id="deckGap" inputmode="decimal" placeholder="e.g. 5" value="5" oninput="deckCalc()">
+      </div>
+      <div class="field">
+        <label>Waste allowance (%)</label>
+        <input type="number" id="deckWaste" inputmode="decimal" placeholder="e.g. 5" value="5" oninput="deckCalc()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="readout">
+        <div class="line"><span class="label">Boards needed</span><span class="value" id="deckBoards">—</span></div>
+        <div class="line"><span class="label">Linear metres (before waste)</span><span class="value small dim" id="deckLinearRaw">—</span></div>
+        <div class="line"><span class="label">Linear metres to order</span><span class="value" id="deckLinearFinal">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(deckSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Decking Boards', deckSummary())">📌 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CONCRETE VOLUME ============ -->
+  <div class="tool" id="tool-concrete">
+    <h2>Concrete Volume</h2>
+    <p class="sub">Work out volume and bags for post holes or footings.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Hole shape</label>
+        <div class="btnrow">
+          <button class="chip on" id="concreteShape-round" onclick="concreteSetShape('round')">Round hole</button>
+          <button class="chip" id="concreteShape-rect" onclick="concreteSetShape('rect')">Rectangular footing</button>
+        </div>
+      </div>
+      <div id="concreteRoundFields">
+        <div class="field">
+          <label>Diameter (mm)</label>
+          <input type="number" id="concreteDiameter" inputmode="decimal" placeholder="e.g. 300" oninput="concreteCalc()">
+        </div>
+      </div>
+      <div id="concreteRectFields" style="display:none;">
+        <div class="field row" style="gap:8px;">
+          <div style="flex:1;">
+            <label>Length (mm)</label>
+            <input type="number" id="concreteLen" inputmode="decimal" placeholder="e.g. 400" oninput="concreteCalc()">
+          </div>
+          <div style="flex:1;">
+            <label>Width (mm)</label>
+            <input type="number" id="concreteWid" inputmode="decimal" placeholder="e.g. 400" oninput="concreteCalc()">
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Depth (mm)</label>
+        <input type="number" id="concreteDepth" inputmode="decimal" placeholder="e.g. 600" oninput="concreteCalc()">
+      </div>
+      <div class="field">
+        <label>Number of holes / footings</label>
+        <input type="number" id="concreteCount" inputmode="numeric" placeholder="e.g. 6" value="1" oninput="concreteCalc()">
+      </div>
+      <div class="field">
+        <label>Yield per 20kg bag (m³)</label>
+        <input type="number" id="concreteYield" inputmode="decimal" placeholder="0.01" value="0.01" oninput="concreteCalc()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="readout">
+        <div class="line"><span class="label">Volume per hole</span><span class="value small dim" id="concreteVolEach">—</span></div>
+        <div class="line"><span class="label">Total volume</span><span class="value" id="concreteVolTotal">—</span></div>
+        <div class="line"><span class="label">20kg bags needed</span><span class="value" id="concreteBags">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(concreteSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Concrete Volume', concreteSummary())">📌 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TIMBER COST ============ -->
+  <div class="tool" id="tool-timbercost">
+    <h2>Timber Cost</h2>
+    <p class="sub">Add up material cost line by line as you price a job.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Description (optional)</label>
+        <input type="text" id="tcDesc" placeholder="e.g. 140x45 MGP10 bearers">
+      </div>
+      <div class="field row" style="gap:8px;">
+        <div style="flex:1;">
+          <label>Length each (m)</label>
+          <input type="number" id="tcLength" inputmode="decimal" placeholder="e.g. 4.8">
+        </div>
+        <div style="flex:1;">
+          <label>Quantity</label>
+          <input type="number" id="tcQty" inputmode="numeric" placeholder="e.g. 6">
+        </div>
+      </div>
+      <div class="field">
+        <label>Price per metre ($)</label>
+        <input type="number" id="tcRate" inputmode="decimal" placeholder="e.g. 8.50">
+      </div>
+      <div class="btnrow">
+        <button class="chip" onclick="tcAdd()" style="background:var(--yellow-deep);border-color:var(--yellow-deep);color:#fff;">+ Add line</button>
+        <button class="clearbtn" onclick="tcClear()" style="margin-left:auto;">Clear all</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tally-list" id="tcList"></div>
+      <div class="readout">
+        <div class="line"><span class="label">Material total</span><span class="value" id="tcTotal">$0.00</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(tcSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Timber Cost', tcSummary())">📌 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ QUICK QUOTE ============ -->
+  <div class="tool" id="tool-quote">
+    <h2>Quick Quote</h2>
+    <p class="sub">Materials plus labour, marked up, with GST on top.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Materials total ($)</label>
+        <input type="number" id="quoteMaterials" inputmode="decimal" placeholder="e.g. 1450" oninput="quoteCalc()">
+      </div>
+      <div class="field row" style="gap:8px;">
+        <div style="flex:1;">
+          <label>Labour hours</label>
+          <input type="number" id="quoteHours" inputmode="decimal" placeholder="e.g. 24" oninput="quoteCalc()">
+        </div>
+        <div style="flex:1;">
+          <label>Rate ($/hr)</label>
+          <input type="number" id="quoteRate" inputmode="decimal" placeholder="e.g. 65" oninput="quoteCalc()">
+        </div>
+      </div>
+      <div class="field">
+        <label>Margin / markup (%)</label>
+        <input type="number" id="quoteMargin" inputmode="decimal" placeholder="e.g. 20" value="20" oninput="quoteCalc()">
+      </div>
+      <div class="field">
+        <label>GST (%)</label>
+        <input type="number" id="quoteGST" inputmode="decimal" placeholder="e.g. 10" value="10" oninput="quoteCalc()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="readout">
+        <div class="line"><span class="label">Materials</span><span class="value small dim" id="quoteOutMaterials">—</span></div>
+        <div class="line"><span class="label">Labour</span><span class="value small dim" id="quoteOutLabour">—</span></div>
+        <div class="line"><span class="label">Cost subtotal</span><span class="value small" id="quoteOutSubtotal">—</span></div>
+        <div class="line"><span class="label">Marked up</span><span class="value" id="quoteOutMarked">—</span></div>
+        <div class="line"><span class="label">GST</span><span class="value small dim" id="quoteOutGST">—</span></div>
+        <div class="line"><span class="label">Total incl. GST</span><span class="value" id="quoteOutTotal">—</span></div>
+      </div>
+      <div class="actionrow">
+        <button class="actionbtn" onclick="copyText(quoteSummary(), this)">📋 Copy</button>
+        <button class="actionbtn" onclick="saveHistory('Quick Quote', quoteSummary())">📌 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CALC HISTORY ============ -->
+  <div class="tool" id="tool-history">
+    <h2>Calc History</h2>
+    <p class="sub">Your last 20 saved results across every tool, kept on this device.</p>
+
+    <div class="card">
+      <div class="tally-list" id="historyList" style="max-height: 420px;"></div>
+      <div class="btnrow">
+        <button class="clearbtn" onclick="historyClear()">Clear all history</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SPIRIT LEVEL ============ -->
+  <div class="tool" id="tool-level">
+    <h2>Spirit Level</h2>
+    <p class="sub">Uses your phone's tilt sensor. Lay the phone flat on the surface you're checking.</p>
+
+    <div class="card">
+      <div class="level-wrap">
+        <div class="level-ring">
+          <div class="level-target"></div>
+          <div class="level-bubble" id="levelBubble"></div>
+        </div>
+      </div>
+      <div class="btnrow" style="justify-content:center; margin-top:8px;">
+        <button class="chip" id="levelEnableBtn" onclick="levelEnable()" style="background:var(--yellow-deep);border-color:var(--yellow-deep);color:#fff;">Enable sensor</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="readout">
+        <div class="line"><span class="label">Front–back tilt</span><span class="value" id="levelBeta">—</span></div>
+        <div class="line"><span class="label">Left–right tilt</span><span class="value" id="levelGamma">—</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="note">Works on most phones/tablets in the browser. iOS needs the "Enable sensor" tap to grant motion permission — Android usually starts straight away. Accuracy depends on your device's sensors, so treat it as a quick check, not a replacement for a real level on critical work.</div></div>
+  </div>
+
+  <div class="footer-mark">Dovetail Logic — works fully offline, save this file to your device</div>
+</div>
+
+<script>
+/* ---------------- navigation ---------------- */
+function openTool(id){
+  document.getElementById('toolboxView').classList.add('hidden');
+  document.querySelectorAll('.tool').forEach(t => t.classList.remove('active'));
+  document.getElementById('tool-' + id).classList.add('active');
+  document.getElementById('backBtn').style.display = 'flex';
+  window.scrollTo(0,0);
+  if (id === 'history') historyRender();
+}
+function goHome(){
+  document.getElementById('toolboxView').classList.remove('hidden');
+  document.querySelectorAll('.tool').forEach(t => t.classList.remove('active'));
+  document.getElementById('backBtn').style.display = 'none';
+  window.scrollTo(0,0);
+}
+
+function fmt(n, dp){
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return n.toLocaleString(undefined, {minimumFractionDigits: dp, maximumFractionDigits: dp});
+}
+function fmtMoney(n){
+  if (n === null || n === undefined || isNaN(n)) return '$0.00';
+  return '$' + n.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+/* ---------------- copy / save-to-history helpers ---------------- */
+function copyText(text, btnEl){
+  const done = () => {
+    if (!btnEl) return;
+    const original = btnEl.textContent;
+    btnEl.textContent = 'Copied ✓';
+    btnEl.classList.add('toast');
+    setTimeout(() => { btnEl.textContent = original; btnEl.classList.remove('toast'); }, 1400);
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(done);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta);
+      done();
+    }
+  } catch(e){ done(); }
+}
+
+function saveHistory(toolName, summary){
+  let entries = [];
+  try {
+    entries = JSON.parse(localStorage.getItem('dovetail_history') || '[]');
+  } catch(e){ entries = []; }
+  entries.unshift({ tool: toolName, summary: summary, time: new Date().toLocaleString() });
+  entries = entries.slice(0, 20);
+  try { localStorage.setItem('dovetail_history', JSON.stringify(entries)); } catch(e){}
+}
+
+function historyRender(){
+  let entries = [];
+  try {
+    entries = JSON.parse(localStorage.getItem('dovetail_history') || '[]');
+  } catch(e){ entries = []; }
+  const list = document.getElementById('historyList');
+  if (entries.length === 0){
+    list.innerHTML = '<div class="tally-empty">No saved results yet — tap "Save" on any tool\'s readout.</div>';
+    return;
+  }
+  list.innerHTML = entries.map((e, i) => {
+    return '<div class="tally-item" style="flex-direction:column; align-items:flex-start;">' +
+      '<div style="display:flex; justify-content:space-between; width:100%;">' +
+        '<span>' + e.tool + '</span>' +
+        '<span class="del" onclick="historyRemove(' + i + ')">✕</span>' +
+      '</div>' +
+      '<span class="meta">' + e.time + '</span>' +
+      '<span style="font-weight:500; font-size:0.82rem;">' + e.summary.replace(/\n/g,' · ') + '</span>' +
+    '</div>';
+  }).join('');
+}
+function historyRemove(idx){
+  let entries = [];
+  try { entries = JSON.parse(localStorage.getItem('dovetail_history') || '[]'); } catch(e){ entries = []; }
+  entries.splice(idx,1);
+  try { localStorage.setItem('dovetail_history', JSON.stringify(entries)); } catch(e){}
+  historyRender();
+}
+function historyClear(){
+  try { localStorage.setItem('dovetail_history', '[]'); } catch(e){}
+  historyRender();
+}
+
+/* ---------------- Running Tally ---------------- */
+let tallyEntries = [];
+function tallyAdd(sign){
+  const inp = document.getElementById('tallyInput');
+  const v = parseFloat(inp.value);
+  if (isNaN(v)) return;
+  tallyEntries.push(sign * v);
+  inp.value = '';
+  inp.focus();
+  tallyRender();
+}
+function tallyClear(){
+  tallyEntries = [];
+  tallyRender();
+}
+function tallyRemove(idx){
+  tallyEntries.splice(idx,1);
+  tallyRender();
+}
+function tallyRender(){
+  const list = document.getElementById('tallyList');
+  if (tallyEntries.length === 0){
+    list.innerHTML = '<div class="tally-empty">No measurements yet — add one above.</div>';
+  } else {
+    list.innerHTML = tallyEntries.map((v,i) => {
+      const sign = v >= 0 ? '+' : '−';
+      return '<div class="tally-item"><span>' + sign + ' ' + Math.abs(v).toLocaleString() + ' mm</span><span class="del" onclick="tallyRemove(' + i + ')">✕</span></div>';
+    }).join('');
+  }
+  const total = tallyEntries.reduce((a,b) => a+b, 0);
+  document.getElementById('tallyTotal').textContent = fmt(total,0) + ' mm';
+  document.getElementById('tallyTotalM').textContent = fmt(total/1000,3) + ' m';
+}
+function tallySummary(){
+  const total = tallyEntries.reduce((a,b) => a+b, 0);
+  return 'Running Tally: ' + fmt(total,0) + ' mm (' + fmt(total/1000,3) + ' m) across ' + tallyEntries.length + ' entries';
+}
+tallyRender();
+
+/* ---------------- Pythagoras ---------------- */
+function pythSetMode(mode){
+  document.getElementById('pythMode-solve').classList.toggle('on', mode==='solve');
+  document.getElementById('pythMode-diag').classList.toggle('on', mode==='diag');
+  document.getElementById('pythSolvePanel').style.display = mode==='solve' ? 'block' : 'none';
+  document.getElementById('pythDiagPanel').style.display = mode==='diag' ? 'block' : 'none';
+  document.getElementById('pythSolveReadout').style.display = mode==='solve' ? 'block' : 'none';
+  document.getElementById('pythDiagReadout').style.display = mode==='diag' ? 'block' : 'none';
+}
+let pythLastA=null, pythLastB=null, pythLastC=null;
+function pythCalc(){
+  const a = parseFloat(document.getElementById('pythA').value);
+  const b = parseFloat(document.getElementById('pythB').value);
+  const c = parseFloat(document.getElementById('pythC').value);
+  const hasA = !isNaN(a), hasB = !isNaN(b), hasC = !isNaN(c);
+  let outA = hasA ? a : null, outB = hasB ? b : null, outC = hasC ? c : null;
+
+  if (hasA && hasB){
+    outC = Math.sqrt(a*a + b*b);
+  } else if (hasA && hasC){
+    if (c > a) outB = Math.sqrt(c*c - a*a);
+  } else if (hasB && hasC){
+    if (c > b) outA = Math.sqrt(c*c - b*b);
+  }
+  pythLastA = outA; pythLastB = outB; pythLastC = outC;
+  document.getElementById('pythOutA').textContent = outA!==null ? fmt(outA,1)+' mm' : '—';
+  document.getElementById('pythOutB').textContent = outB!==null ? fmt(outB,1)+' mm' : '—';
+  document.getElementById('pythOutC').textContent = outC!==null ? fmt(outC,1)+' mm' : '—';
+}
+function pythSummary(){
+  return 'Pythagoras: A=' + (pythLastA!==null?fmt(pythLastA,1):'—') + 'mm, B=' + (pythLastB!==null?fmt(pythLastB,1):'—') + 'mm, C=' + (pythLastC!==null?fmt(pythLastC,1):'—') + 'mm';
+}
+function pyth345(mult){
+  document.getElementById('pythA').value = 3*mult*300; // 3 units, scaled so "1 unit"=300mm for a sensible on-site size
+  document.getElementById('pythB').value = 4*mult*300;
+  document.getElementById('pythC').value = '';
+  pythCalc();
+}
+let diagLastExpected=null, diagLastDiff=null, diagLastVerdict='';
+function pythDiagCalc(){
+  const w = parseFloat(document.getElementById('diagW').value);
+  const l = parseFloat(document.getElementById('diagL').value);
+  const measured = parseFloat(document.getElementById('diagMeasured').value);
+  if (isNaN(w) || isNaN(l)){
+    document.getElementById('diagExpected').textContent = '—';
+    document.getElementById('diagDiff').textContent = '—';
+    document.getElementById('diagVerdict').textContent = '—';
+    diagLastExpected=null; diagLastDiff=null; diagLastVerdict='';
+    return;
+  }
+  const expected = Math.sqrt(w*w + l*l);
+  diagLastExpected = expected;
+  document.getElementById('diagExpected').textContent = fmt(expected,1) + ' mm';
+  if (!isNaN(measured)){
+    const diff = measured - expected;
+    diagLastDiff = diff;
+    document.getElementById('diagDiff').textContent = (diff>=0?'+':'') + fmt(diff,1) + ' mm';
+    const verdictEl = document.getElementById('diagVerdict');
+    if (Math.abs(diff) <= 2){
+      verdictEl.textContent = 'SQUARE';
+      verdictEl.classList.remove('warn');
+      diagLastVerdict = 'SQUARE';
+    } else {
+      verdictEl.textContent = diff > 0 ? 'RACKED →' : '← RACKED';
+      verdictEl.classList.add('warn');
+      diagLastVerdict = diff > 0 ? 'RACKED (+)' : 'RACKED (-)';
+    }
+  } else {
+    document.getElementById('diagDiff').textContent = '—';
+    document.getElementById('diagVerdict').textContent = '—';
+    diagLastDiff=null; diagLastVerdict='';
+  }
+}
+function diagSummary(){
+  return 'Diagonal Check: expected=' + (diagLastExpected!==null?fmt(diagLastExpected,1):'—') + 'mm, diff=' + (diagLastDiff!==null?fmt(diagLastDiff,1):'—') + 'mm, ' + diagLastVerdict;
+}
+pythCalc();
+
+/* ---------------- Roof Pitch ---------------- */
+let roofLast = [];
+let roofOutVals = {pitch:null, ratio:null, rafter:null};
+function roofCalc(changed){
+  roofLast = roofLast.filter(f => f !== changed);
+  roofLast.push(changed);
+  if (roofLast.length > 2) roofLast.shift();
+
+  const riseEl = document.getElementById('roofRise');
+  const runEl = document.getElementById('roofRun');
+  const pitchEl = document.getElementById('roofPitch');
+
+  let rise = parseFloat(riseEl.value);
+  let run = parseFloat(runEl.value);
+  let pitch = parseFloat(pitchEl.value);
+
+  const have = {
+    rise: !isNaN(rise),
+    run: !isNaN(run),
+    pitch: !isNaN(pitch)
+  };
+  const knownCount = Object.values(have).filter(Boolean).length;
+
+  if (knownCount >= 2){
+    if (have.rise && have.run){
+      pitch = Math.atan(rise/run) * 180/Math.PI;
+      pitchEl.value = pitch.toFixed(2);
+    } else if (have.rise && have.pitch){
+      run = rise / Math.tan(pitch * Math.PI/180);
+      runEl.value = run.toFixed(0);
+    } else if (have.run && have.pitch){
+      rise = run * Math.tan(pitch * Math.PI/180);
+      riseEl.value = rise.toFixed(0);
+    }
+  }
+
+  rise = parseFloat(riseEl.value);
+  run = parseFloat(runEl.value);
+  pitch = parseFloat(pitchEl.value);
+
+  if (isNaN(rise) || isNaN(run) || isNaN(pitch)){
+    document.getElementById('roofOutPitch').textContent = '—';
+    document.getElementById('roofOutRatio').textContent = '—';
+    document.getElementById('roofOutRafter').textContent = '—';
+    document.getElementById('roofOutPlumb').textContent = '—';
+    document.getElementById('roofOutSeat').textContent = '—';
+    return;
+  }
+
+  const rafter = Math.sqrt(rise*rise + run*run);
+  const ratioIn12 = (rise/run) * 12;
+  roofOutVals = {pitch: pitch, ratio: ratioIn12, rafter: rafter};
+
+  document.getElementById('roofOutPitch').textContent = fmt(pitch,1) + '°';
+  document.getElementById('roofOutRatio').textContent = fmt(ratioIn12,1) + ' in 12';
+  document.getElementById('roofOutRafter').textContent = fmt(rafter,0) + ' mm';
+  document.getElementById('roofOutPlumb').textContent = fmt(pitch,1) + '° (from vertical)';
+  document.getElementById('roofOutSeat').textContent = fmt(90-pitch,1) + '° (from horizontal)';
+}
+function roofSummary(){
+  if (roofOutVals.pitch===null) return 'Roof Pitch: no result yet';
+  return 'Roof Pitch: ' + fmt(roofOutVals.pitch,1) + '° (' + fmt(roofOutVals.ratio,1) + ' in 12), rafter=' + fmt(roofOutVals.rafter,0) + 'mm';
+}
+
+/* ---------------- Balustrade ---------------- */
+let balOutVals = {count:null, gaps:null, gapSize:null};
+function balCalc(){
+  const w = parseFloat(document.getElementById('balWidth').value);
+  const maxGap = parseFloat(document.getElementById('balMaxGap').value);
+  const balW = parseFloat(document.getElementById('balWidthEach').value) || 0;
+
+  if (isNaN(w) || isNaN(maxGap) || maxGap <= 0 || w <= 0){
+    document.getElementById('balCount').textContent = '—';
+    document.getElementById('balGaps').textContent = '—';
+    document.getElementById('balGapSize').textContent = '—';
+    balOutVals = {count:null, gaps:null, gapSize:null};
+    return;
+  }
+
+  let n = 0;
+  let gap = (w - n*balW) / (n+1);
+  while (gap > maxGap && n < 500){
+    n++;
+    gap = (w - n*balW) / (n+1);
+  }
+
+  balOutVals = {count:n, gaps:n+1, gapSize:gap};
+  document.getElementById('balCount').textContent = n + (n===1 ? ' baluster' : ' balusters');
+  document.getElementById('balGaps').textContent = (n+1) + ' gaps';
+  document.getElementById('balGapSize').textContent = fmt(gap,1) + ' mm';
+}
+function balSummary(){
+  if (balOutVals.count===null) return 'Balustrade Spacing: no result yet';
+  return 'Balustrade Spacing: ' + balOutVals.count + ' balusters, ' + balOutVals.gaps + ' gaps at ' + fmt(balOutVals.gapSize,1) + 'mm';
+}
+balCalc();
+
+/* ---------------- Angles ---------------- */
+let angleOutVals = {a:null, mitre:null, comp:null, supp:null, reflex:null};
+function angleCalc(){
+  const a = parseFloat(document.getElementById('angleIn').value);
+  if (isNaN(a)){
+    document.getElementById('angleMitre').textContent = '—';
+    document.getElementById('angleComp').textContent = '—';
+    document.getElementById('angleSupp').textContent = '—';
+    document.getElementById('angleReflex').textContent = '—';
+    angleOutVals = {a:null, mitre:null, comp:null, supp:null, reflex:null};
+    return;
+  }
+  angleOutVals = {a:a, mitre:a/2, comp:90-a, supp:180-a, reflex:360-a};
+  document.getElementById('angleMitre').textContent = fmt(a/2,1) + '°';
+  document.getElementById('angleComp').textContent = fmt(90-a,1) + '°';
+  document.getElementById('angleSupp').textContent = fmt(180-a,1) + '°';
+  document.getElementById('angleReflex').textContent = fmt(360-a,1) + '°';
+}
+function angleSummary(){
+  if (angleOutVals.a===null) return 'Angles: no result yet';
+  return 'Angles: corner=' + fmt(angleOutVals.a,1) + '°, mitre=' + fmt(angleOutVals.mitre,1) + '°, complementary=' + fmt(angleOutVals.comp,1) + '°, supplementary=' + fmt(angleOutVals.supp,1) + '°';
+}
+angleCalc();
+
+/* ---------------- Unit Converter ---------------- */
+let convLastMM=null, convLastImperial='', convLastDecIn=null;
+function convFromMM(){
+  const mm = parseFloat(document.getElementById('convMM').value);
+  if (isNaN(mm)){
+    document.getElementById('convOutImperial').textContent = '—';
+    document.getElementById('convOutDecIn').textContent = '—';
+    document.getElementById('convOutMM').textContent = '—';
+    document.getElementById('convFt').value = '';
+    document.getElementById('convIn').value = '';
+    convLastMM=null;
+    return;
+  }
+  const totalIn = mm / 25.4;
+  const denom = parseInt(document.getElementById('convFraction').value);
+  const feet = Math.floor(totalIn/12);
+  let remIn = totalIn - feet*12;
+  let wholeIn = Math.floor(remIn);
+  let fracNum = Math.round((remIn - wholeIn) * denom);
+  if (fracNum === denom){ wholeIn += 1; fracNum = 0; }
+
+  let fracStr = '';
+  if (fracNum > 0){
+    let n = fracNum, d = denom;
+    while (n % 2 === 0 && d % 2 === 0){ n/=2; d/=2; }
+    fracStr = ' ' + n + '/' + d;
+  }
+  const imperialStr = feet + "' " + wholeIn + fracStr + '"';
+  document.getElementById('convOutImperial').textContent = imperialStr;
+  document.getElementById('convOutDecIn').textContent = fmt(totalIn,3) + '"';
+  document.getElementById('convOutMM').textContent = fmt(mm,1) + ' mm';
+  convLastMM = mm; convLastImperial = imperialStr; convLastDecIn = totalIn;
+
+  document.getElementById('convFt').value = feet;
+  document.getElementById('convIn').value = (wholeIn + fracNum/denom).toFixed(3).replace(/\.?0+$/,'') || '0';
+}
+function convFromImperial(){
+  const ft = parseFloat(document.getElementById('convFt').value) || 0;
+  const inches = parseFloat(document.getElementById('convIn').value) || 0;
+  const totalIn = ft*12 + inches;
+  const mm = totalIn * 25.4;
+  if (totalIn === 0 && document.getElementById('convFt').value==='' && document.getElementById('convIn').value===''){
+    return;
+  }
+  document.getElementById('convMM').value = mm.toFixed(1);
+  convFromMM();
+}
+function convSummary(){
+  if (convLastMM===null) return 'Unit Converter: no result yet';
+  return 'Unit Converter: ' + fmt(convLastMM,1) + 'mm = ' + convLastImperial + ' (' + fmt(convLastDecIn,3) + '")';
+}
+
+/* ---------------- Stair Stringer ---------------- */
+let stairOutVals = {risers:null, riserHeight:null, treads:null, totalRun:null, comfort:null};
+function stairCalc(){
+  const totalRise = parseFloat(document.getElementById('stairRise').value);
+  const maxRiser = parseFloat(document.getElementById('stairMaxRiser').value);
+  const going = parseFloat(document.getElementById('stairGoing').value);
+
+  if (isNaN(totalRise) || isNaN(maxRiser) || maxRiser <= 0 || totalRise <= 0){
+    document.getElementById('stairRisers').textContent = '—';
+    document.getElementById('stairRiserHeight').textContent = '—';
+    document.getElementById('stairTreads').textContent = '—';
+    document.getElementById('stairTotalRun').textContent = '—';
+    document.getElementById('stairComfort').textContent = '—';
+    stairOutVals = {risers:null, riserHeight:null, treads:null, totalRun:null, comfort:null};
+    return;
+  }
+
+  const risers = Math.ceil(totalRise / maxRiser);
+  const riserHeight = totalRise / risers;
+  const treads = risers - 1;
+  const totalRun = !isNaN(going) ? treads * going : null;
+  const comfort = !isNaN(going) ? (2*riserHeight + going) : null;
+
+  stairOutVals = {risers, riserHeight, treads, totalRun, comfort};
+  document.getElementById('stairRisers').textContent = risers;
+  document.getElementById('stairRiserHeight').textContent = fmt(riserHeight,1) + ' mm';
+  document.getElementById('stairTreads').textContent = treads;
+  document.getElementById('stairTotalRun').textContent = totalRun!==null ? fmt(totalRun,0)+' mm' : '—';
+
+  const comfortEl = document.getElementById('stairComfort');
+  if (comfort !== null){
+    comfortEl.textContent = fmt(comfort,0) + ' mm';
+    comfortEl.classList.remove('good','warn');
+    comfortEl.classList.add(comfort >= 550 && comfort <= 700 ? 'good' : 'warn');
+  } else {
+    comfortEl.textContent = '—';
+    comfortEl.classList.remove('good','warn');
+  }
+}
+function stairSummary(){
+  if (stairOutVals.risers===null) return 'Stair Stringer: no result yet';
+  return 'Stair Stringer: ' + stairOutVals.risers + ' risers at ' + fmt(stairOutVals.riserHeight,1) + 'mm, ' + stairOutVals.treads + ' treads, total run ' + (stairOutVals.totalRun!==null?fmt(stairOutVals.totalRun,0):'—') + 'mm';
+}
+stairCalc();
+
+/* ---------------- Wall Framing ---------------- */
+let wallSpacingVal = 450;
+let wallPlateVal = 1;
+let wallOutVals = {studs:null, noggins:null, noggingRows:null, plateLength:null};
+function wallSetSpacing(v){
+  wallSpacingVal = v;
+  document.getElementById('wallSpacing-450').classList.toggle('on', v===450);
+  document.getElementById('wallSpacing-600').classList.toggle('on', v===600);
+  wallCalc();
+}
+function wallSetPlate(v){
+  wallPlateVal = v;
+  document.getElementById('wallPlate-single').classList.toggle('on', v===1);
+  document.getElementById('wallPlate-double').classList.toggle('on', v===2);
+  wallCalc();
+}
+function wallCalc(){
+  const length = parseFloat(document.getElementById('wallLength').value);
+  const height = parseFloat(document.getElementById('wallHeight').value);
+
+  if (isNaN(length) || length <= 0){
+    document.getElementById('wallStuds').textContent = '—';
+    document.getElementById('wallNogginRows').textContent = '—';
+    document.getElementById('wallNoggins').textContent = '—';
+    document.getElementById('wallPlateLength').textContent = '—';
+    wallOutVals = {studs:null, noggins:null, noggingRows:null, plateLength:null};
+    return;
+  }
+
+  const spaces = Math.ceil(length / wallSpacingVal);
+  const studs = spaces + 1;
+  const noggingRows = !isNaN(height) && height > 0 ? Math.max(1, Math.round(height / 1350)) : 1;
+  const noggins = (studs - 1) * noggingRows;
+  const plateLength = length * (1 + wallPlateVal); // bottom plate + (1 or 2) top plates
+
+  wallOutVals = {studs, noggins, noggingRows, plateLength};
+  document.getElementById('wallStuds').textContent = studs;
+  document.getElementById('wallNogginRows').textContent = noggingRows;
+  document.getElementById('wallNoggins').textContent = noggins;
+  document.getElementById('wallPlateLength').textContent = fmt(plateLength,0) + ' mm';
+}
+function wallSummary(){
+  if (wallOutVals.studs===null) return 'Wall Framing: no result yet';
+  return 'Wall Framing: ' + wallOutVals.studs + ' studs @ ' + wallSpacingVal + 'mm, ' + wallOutVals.noggins + ' noggins, plate length ' + fmt(wallOutVals.plateLength,0) + 'mm';
+}
+wallCalc();
+
+/* ---------------- Span Check ---------------- */
+/* Rough indicative reference figures only (mm max span), NOT a substitute for AS1684 tables or an engineer */
+const spanTable = {
+  90:  {300: 2400, 450: 2100, 600: 1800},
+  140: {300: 3600, 450: 3200, 600: 2800},
+  190: {300: 4600, 450: 4100, 600: 3600},
+  240: {300: 5400, 450: 4800, 600: 4200}
+};
+let spanCentresVal = 300;
+function spanSetCentres(v){
+  spanCentresVal = v;
+  document.getElementById('spanC-300').classList.toggle('on', v===300);
+  document.getElementById('spanC-450').classList.toggle('on', v===450);
+  document.getElementById('spanC-600').classList.toggle('on', v===600);
+  spanCalc();
+}
+let spanOutVal = null, spanSizeVal = 140;
+function spanCalc(){
+  spanSizeVal = parseInt(document.getElementById('spanSize').value);
+  const maxSpan = spanTable[spanSizeVal][spanCentresVal];
+  spanOutVal = maxSpan;
+  document.getElementById('spanOut').textContent = fmt(maxSpan,0) + ' mm (' + fmt(maxSpan/1000,1) + ' m)';
+}
+function spanSummary(){
+  return 'Span Check: ' + spanSizeVal + 'x45 @ ' + spanCentresVal + 'mm centres — indicative max span ' + fmt(spanOutVal,0) + 'mm (verify against AS1684 / engineer)';
+}
+spanCalc();
+
+/* ---------------- Decking Boards ---------------- */
+let deckOutVals = {boards:null, linearRaw:null, linearFinal:null};
+function deckCalc(){
+  const width = parseFloat(document.getElementById('deckWidth').value);
+  const length = parseFloat(document.getElementById('deckLength').value);
+  const boardWidth = parseFloat(document.getElementById('deckBoardWidth').value);
+  const gap = parseFloat(document.getElementById('deckGap').value) || 0;
+  const waste = parseFloat(document.getElementById('deckWaste').value) || 0;
+
+  if (isNaN(width) || isNaN(length) || isNaN(boardWidth) || boardWidth <= 0 || width <= 0 || length <= 0){
+    document.getElementById('deckBoards').textContent = '—';
+    document.getElementById('deckLinearRaw').textContent = '—';
+    document.getElementById('deckLinearFinal').textContent = '—';
+    deckOutVals = {boards:null, linearRaw:null, linearFinal:null};
+    return;
+  }
+
+  const boards = Math.ceil(width / (boardWidth + gap));
+  const linearRaw = (boards * length) / 1000;
+  const linearFinal = linearRaw * (1 + waste/100);
+
+  deckOutVals = {boards, linearRaw, linearFinal};
+  document.getElementById('deckBoards').textContent = boards;
+  document.getElementById('deckLinearRaw').textContent = fmt(linearRaw,2) + ' m';
+  document.getElementById('deckLinearFinal').textContent = fmt(linearFinal,2) + ' m';
+}
+function deckSummary(){
+  if (deckOutVals.boards===null) return 'Decking Boards: no result yet';
+  return 'Decking Boards: ' + deckOutVals.boards + ' boards, ' + fmt(deckOutVals.linearFinal,2) + 'm to order (incl. waste)';
+}
+deckCalc();
+
+/* ---------------- Concrete Volume ---------------- */
+let concreteShapeVal = 'round';
+let concreteOutVals = {volEach:null, volTotal:null, bags:null};
+function concreteSetShape(shape){
+  concreteShapeVal = shape;
+  document.getElementById('concreteShape-round').classList.toggle('on', shape==='round');
+  document.getElementById('concreteShape-rect').classList.toggle('on', shape==='rect');
+  document.getElementById('concreteRoundFields').style.display = shape==='round' ? 'block' : 'none';
+  document.getElementById('concreteRectFields').style.display = shape==='rect' ? 'block' : 'none';
+  concreteCalc();
+}
+function concreteCalc(){
+  const depth = parseFloat(document.getElementById('concreteDepth').value);
+  const count = parseFloat(document.getElementById('concreteCount').value) || 1;
+  const bagYield = parseFloat(document.getElementById('concreteYield').value) || 0.01;
+
+  let volEachM3 = null;
+  if (concreteShapeVal === 'round'){
+    const d = parseFloat(document.getElementById('concreteDiameter').value);
+    if (!isNaN(d) && !isNaN(depth) && d > 0 && depth > 0){
+      const r = d/2;
+      volEachM3 = (Math.PI * r * r * depth) / 1e9;
+    }
+  } else {
+    const l = parseFloat(document.getElementById('concreteLen').value);
+    const w = parseFloat(document.getElementById('concreteWid').value);
+    if (!isNaN(l) && !isNaN(w) && !isNaN(depth) && l>0 && w>0 && depth>0){
+      volEachM3 = (l * w * depth) / 1e9;
+    }
+  }
+
+  if (volEachM3 === null){
+    document.getElementById('concreteVolEach').textContent = '—';
+    document.getElementById('concreteVolTotal').textContent = '—';
+    document.getElementById('concreteBags').textContent = '—';
+    concreteOutVals = {volEach:null, volTotal:null, bags:null};
+    return;
+  }
+
+  const volTotal = volEachM3 * count;
+  const bags = Math.ceil(volTotal / bagYield);
+
+  concreteOutVals = {volEach: volEachM3, volTotal, bags};
+  document.getElementById('concreteVolEach').textContent = fmt(volEachM3,3) + ' m³';
+  document.getElementById('concreteVolTotal').textContent = fmt(volTotal,3) + ' m³';
+  document.getElementById('concreteBags').textContent = bags + ' bags';
+}
+function concreteSummary(){
+  if (concreteOutVals.bags===null) return 'Concrete Volume: no result yet';
+  return 'Concrete Volume: ' + fmt(concreteOutVals.volTotal,3) + 'm³ total — ' + concreteOutVals.bags + ' x 20kg bags';
+}
+concreteCalc();
+
+/* ---------------- Timber Cost ---------------- */
+let tcEntries = [];
+function tcAdd(){
+  const desc = document.getElementById('tcDesc').value || 'Item';
+  const length = parseFloat(document.getElementById('tcLength').value);
+  const qty = parseFloat(document.getElementById('tcQty').value);
+  const rate = parseFloat(document.getElementById('tcRate').value);
+  if (isNaN(length) || isNaN(qty) || isNaN(rate)) return;
+  const lineTotal = length * qty * rate;
+  tcEntries.push({desc, length, qty, rate, lineTotal});
+  document.getElementById('tcDesc').value = '';
+  document.getElementById('tcLength').value = '';
+  document.getElementById('tcQty').value = '';
+  document.getElementById('tcRate').value = '';
+  tcRender();
+}
+function tcRemove(idx){
+  tcEntries.splice(idx,1);
+  tcRender();
+}
+function tcClear(){
+  tcEntries = [];
+  tcRender();
+}
+function tcRender(){
+  const list = document.getElementById('tcList');
+  if (tcEntries.length === 0){
+    list.innerHTML = '<div class="tally-empty">No lines yet — add materials above.</div>';
+  } else {
+    list.innerHTML = tcEntries.map((e,i) => {
+      return '<div class="tally-item" style="flex-direction:column; align-items:flex-start;">' +
+        '<div style="display:flex; justify-content:space-between; width:100%;">' +
+          '<span>' + e.desc + '</span>' +
+          '<span class="del" onclick="tcRemove(' + i + ')">✕</span>' +
+        '</div>' +
+        '<span class="meta">' + e.qty + ' x ' + e.length + 'm @ $' + e.rate.toFixed(2) + '/m</span>' +
+        '<span style="font-weight:800;">' + fmtMoney(e.lineTotal) + '</span>' +
+      '</div>';
+    }).join('');
+  }
+  const total = tcEntries.reduce((a,e) => a+e.lineTotal, 0);
+  document.getElementById('tcTotal').textContent = fmtMoney(total);
+}
+function tcSummary(){
+  const total = tcEntries.reduce((a,e) => a+e.lineTotal, 0);
+  return 'Timber Cost: ' + fmtMoney(total) + ' across ' + tcEntries.length + ' line(s)';
+}
+tcRender();
+
+/* ---------------- Quick Quote ---------------- */
+let quoteOutVals = {materials:null, labour:null, subtotal:null, marked:null, gst:null, total:null};
+function quoteCalc(){
+  const materials = parseFloat(document.getElementById('quoteMaterials').value) || 0;
+  const hours = parseFloat(document.getElementById('quoteHours').value) || 0;
+  const rate = parseFloat(document.getElementById('quoteRate').value) || 0;
+  const margin = parseFloat(document.getElementById('quoteMargin').value) || 0;
+  const gstPct = parseFloat(document.getElementById('quoteGST').value) || 0;
+
+  const labour = hours * rate;
+  const subtotal = materials + labour;
+  const marked = subtotal * (1 + margin/100);
+  const gstAmt = marked * (gstPct/100);
+  const total = marked + gstAmt;
+
+  quoteOutVals = {materials, labour, subtotal, marked, gst: gstAmt, total};
+
+  document.getElementById('quoteOutMaterials').textContent = fmtMoney(materials);
+  document.getElementById('quoteOutLabour').textContent = fmtMoney(labour);
+  document.getElementById('quoteOutSubtotal').textContent = fmtMoney(subtotal);
+  document.getElementById('quoteOutMarked').textContent = fmtMoney(marked);
+  document.getElementById('quoteOutGST').textContent = fmtMoney(gstAmt);
+  document.getElementById('quoteOutTotal').textContent = fmtMoney(total);
+}
+function quoteSummary(){
+  return 'Quick Quote: materials ' + fmtMoney(quoteOutVals.materials||0) + ', labour ' + fmtMoney(quoteOutVals.labour||0) + ', total incl. GST ' + fmtMoney(quoteOutVals.total||0);
+}
+quoteCalc();
+
+/* ---------------- Spirit Level ---------------- */
+let levelActive = false;
+function levelEnable(){
+  const btn = document.getElementById('levelEnableBtn');
+  const start = () => {
+    levelActive = true;
+    btn.textContent = 'Sensor active';
+    window.addEventListener('deviceorientation', levelHandleOrientation);
+  };
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
+    DeviceOrientationEvent.requestPermission().then(state => {
+      if (state === 'granted') start();
+      else { btn.textContent = 'Permission denied'; }
+    }).catch(() => { btn.textContent = 'Not available'; });
+  } else if (window.DeviceOrientationEvent) {
+    start();
+  } else {
+    btn.textContent = 'Not supported on this device';
+  }
+}
+function levelHandleOrientation(e){
+  const beta = e.beta || 0;   // front-back tilt
+  const gamma = e.gamma || 0; // left-right tilt
+  document.getElementById('levelBeta').textContent = fmt(beta,1) + '°';
+  document.getElementById('levelGamma').textContent = fmt(gamma,1) + '°';
+
+  const bubble = document.getElementById('levelBubble');
+  const maxOffset = 80;
+  const clampedX = Math.max(-45, Math.min(45, gamma));
+  const clampedY = Math.max(-45, Math.min(45, beta));
+  const offsetX = (clampedX/45) * maxOffset;
+  const offsetY = (clampedY/45) * maxOffset;
+  bubble.style.transform = 'translate(calc(-50% + ' + offsetX + 'px), calc(-50% + ' + offsetY + 'px))';
+
+  const isLevel = Math.abs(beta) < 1 && Math.abs(gamma) < 1;
+  bubble.classList.toggle('good', isLevel);
+}
+</script>
+</body>
+</html>
